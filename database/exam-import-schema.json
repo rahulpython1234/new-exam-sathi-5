@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ExamImportPayload",
+  "description": "Schema for the /import-exam Edge Function. Paste a JSON conforming to this into the admin import screen, or POST it directly with the service-role key.",
+  "type": "object",
+  "required": ["name", "category", "stage", "subjects"],
+  "properties": {
+    "name":              { "type": "string", "example": "SSC CHSL Tier-I" },
+    "category":          { "type": "string", "enum": ["UPSC","SSC","NEET","STATE","OTHER"] },
+    "stage":             { "type": "string", "enum": ["prelims","mains","single","interview"] },
+    "notification_date": { "type": "string", "format": "date", "example": "2025-09-01" },
+    "application_start": { "type": "string", "format": "date" },
+    "application_end":   { "type": "string", "format": "date" },
+    "admit_card_date":   { "type": "string", "format": "date" },
+    "exam_date":         { "type": "string", "format": "date" },
+    "result_date":       { "type": "string", "format": "date" },
+    "subjects": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "topics"],
+        "properties": {
+          "name":      { "type": "string", "example": "General Awareness" },
+          "weightage": { "type": "integer", "minimum": 1, "maximum": 10,
+                         "description": "Relative priority — higher subjects are scheduled first" },
+          "topics": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["name", "est_minutes"],
+              "properties": {
+                "name":        { "type": "string", "example": "Modern History" },
+                "est_minutes": { "type": "integer", "minimum": 15, "example": 90,
+                                 "description": "Estimated minutes to study this topic end-to-end" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "example": {
+    "name": "My Custom Exam",
+    "category": "STATE",
+    "stage": "single",
+    "exam_date": "2026-03-15",
+    "subjects": [
+      {
+        "name": "General Studies",
+        "weightage": 5,
+        "topics": [
+          { "name": "Modern History",       "est_minutes": 90 },
+          { "name": "Indian Constitution",  "est_minutes": 75 },
+          { "name": "Basic Economics",      "est_minutes": 60 }
+        ]
+      },
+      {
+        "name": "Aptitude",
+        "weightage": 3,
+        "topics": [
+          { "name": "Number System",        "est_minutes": 60 },
+          { "name": "Data Interpretation",  "est_minutes": 75 }
+        ]
+      }
+    ]
+  }
+}

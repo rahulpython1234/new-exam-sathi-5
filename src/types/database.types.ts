@@ -1,17 +1,105 @@
 /**
- * Manually authored stub — replace with generated types once Supabase project is set up:
- *   npx supabase gen types typescript --project-id <your-project-id> > src/types/database.types.ts
- *
- * These types mirror the schema defined in database/schema.sql
+ * Manually authored stub for Supabase types.
+ * Replace with generated types once your project is set up:
+ *   npx supabase gen types typescript --project-id <id> > src/types/database.types.ts
  */
 
-export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | { [key: string]: Json | undefined }
-  | Json[]
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+type SubscriptionStatus = 'trial' | 'active' | 'expired'
+type RankTier = 'novice' | 'adept' | 'warrior' | 'master'
+type ExamCategory = 'UPSC' | 'SSC' | 'NEET' | 'STATE' | 'OTHER'
+type ExamStage = 'prelims' | 'mains' | 'single' | 'interview'
+type PlanStatus = 'active' | 'completed' | 'archived'
+type ItemStatus = 'pending' | 'done' | 'skipped'
+
+// ─── Per-table Insert/Update types (explicit — avoids circular references) ────
+
+type ProfileInsert = {
+  id: string
+  full_name?: string | null
+  target_exam_id?: string | null
+  daily_goal_minutes?: number
+  trial_started_at?: string | null
+  subscription_status?: SubscriptionStatus
+  subscription_expires_at?: string | null
+  xp?: number
+  current_level?: number
+  rank_tier?: RankTier
+  current_streak?: number
+  longest_streak?: number
+  last_cleared_date?: string | null
+  share_progress?: boolean
+}
+
+type ProfileUpdate = Omit<Partial<ProfileInsert>, 'id'>
+
+type ExamInsert = {
+  id?: string
+  name: string
+  category: ExamCategory
+  stage: ExamStage
+  notification_date?: string | null
+  application_start?: string | null
+  application_end?: string | null
+  admit_card_date?: string | null
+  exam_date?: string | null
+  result_date?: string | null
+  is_active?: boolean
+}
+
+type StudyLogInsert = {
+  user_id: string
+  subject_id?: string | null
+  topic_id?: string | null
+  minutes: number
+  log_date?: string
+}
+
+type DailyResultInsert = {
+  user_id: string
+  result_date: string
+  total_minutes?: number
+  cleared?: boolean
+  perfect?: boolean
+  node_earned?: boolean
+}
+
+type MockTestInsert = {
+  user_id: string
+  exam_id?: string | null
+  title: string
+  total_marks: number
+  scored_marks: number
+  test_date?: string
+  notes?: string | null
+}
+
+type JournalInsert = {
+  user_id: string
+  entry_date?: string
+  body: string
+  mood?: string | null
+}
+
+type PlanInsert = {
+  user_id: string
+  exam_id: string
+  start_date: string
+  target_date: string
+  total_nodes: number
+  status?: PlanStatus
+}
+
+type PlanItemInsert = {
+  plan_id: string
+  topic_id: string
+  scheduled_date: string
+  status?: ItemStatus
+  completed_at?: string | null
+}
+
+// ─── Full Database type ───────────────────────────────────────────────────────
 
 export interface Database {
   public: {
@@ -23,11 +111,11 @@ export interface Database {
           target_exam_id: string | null
           daily_goal_minutes: number
           trial_started_at: string | null
-          subscription_status: 'trial' | 'active' | 'expired'
+          subscription_status: SubscriptionStatus
           subscription_expires_at: string | null
           xp: number
           current_level: number
-          rank_tier: 'novice' | 'adept' | 'warrior' | 'master'
+          rank_tier: RankTier
           current_streak: number
           longest_streak: number
           last_cleared_date: string | null
@@ -35,32 +123,16 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: {
-          id: string
-          full_name?: string | null
-          target_exam_id?: string | null
-          daily_goal_minutes?: number
-          trial_started_at?: string | null
-          subscription_status?: 'trial' | 'active' | 'expired'
-          subscription_expires_at?: string | null
-          xp?: number
-          current_level?: number
-          rank_tier?: 'novice' | 'adept' | 'warrior' | 'master'
-          current_streak?: number
-          longest_streak?: number
-          last_cleared_date?: string | null
-          share_progress?: boolean
-          created_at?: string
-          updated_at?: string
-        }
-        Update: Partial<Database['public']['Tables']['profiles']['Insert']>
+        Insert: ProfileInsert
+        Update: ProfileUpdate
+        Relationships: []
       }
       exams: {
         Row: {
           id: string
           name: string
-          category: 'UPSC' | 'SSC' | 'NEET' | 'STATE' | 'OTHER'
-          stage: 'prelims' | 'mains' | 'single' | 'interview'
+          category: ExamCategory
+          stage: ExamStage
           notification_date: string | null
           application_start: string | null
           application_end: string | null
@@ -70,8 +142,9 @@ export interface Database {
           is_active: boolean
           created_at: string
         }
-        Insert: Omit<Database['public']['Tables']['exams']['Row'], 'created_at'>
-        Update: Partial<Database['public']['Tables']['exams']['Insert']>
+        Insert: ExamInsert
+        Update: Partial<ExamInsert>
+        Relationships: []
       }
       subjects: {
         Row: {
@@ -82,8 +155,9 @@ export interface Database {
           display_order: number
           created_at: string
         }
-        Insert: Omit<Database['public']['Tables']['subjects']['Row'], 'created_at'>
-        Update: Partial<Database['public']['Tables']['subjects']['Insert']>
+        Insert: { exam_id: string; name: string; weightage?: number; display_order?: number }
+        Update: { name?: string; weightage?: number; display_order?: number }
+        Relationships: [{ foreignKeyName: 'subjects_exam_id_fkey'; columns: ['exam_id']; referencedRelation: 'exams'; referencedColumns: ['id'] }]
       }
       topics: {
         Row: {
@@ -94,8 +168,9 @@ export interface Database {
           display_order: number
           created_at: string
         }
-        Insert: Omit<Database['public']['Tables']['topics']['Row'], 'created_at'>
-        Update: Partial<Database['public']['Tables']['topics']['Insert']>
+        Insert: { subject_id: string; name: string; est_minutes?: number; display_order?: number }
+        Update: { name?: string; est_minutes?: number; display_order?: number }
+        Relationships: [{ foreignKeyName: 'topics_subject_id_fkey'; columns: ['subject_id']; referencedRelation: 'subjects'; referencedColumns: ['id'] }]
       }
       plans: {
         Row: {
@@ -105,11 +180,12 @@ export interface Database {
           start_date: string
           target_date: string
           total_nodes: number
-          status: 'active' | 'completed' | 'archived'
+          status: PlanStatus
           created_at: string
         }
-        Insert: Omit<Database['public']['Tables']['plans']['Row'], 'created_at'>
-        Update: Partial<Database['public']['Tables']['plans']['Insert']>
+        Insert: PlanInsert
+        Update: { status?: PlanStatus; target_date?: string }
+        Relationships: []
       }
       plan_items: {
         Row: {
@@ -117,12 +193,13 @@ export interface Database {
           plan_id: string
           topic_id: string
           scheduled_date: string
-          status: 'pending' | 'done' | 'skipped'
+          status: ItemStatus
           completed_at: string | null
           created_at: string
         }
-        Insert: Omit<Database['public']['Tables']['plan_items']['Row'], 'created_at'>
-        Update: Partial<Database['public']['Tables']['plan_items']['Insert']>
+        Insert: PlanItemInsert
+        Update: { status?: ItemStatus; completed_at?: string | null; scheduled_date?: string }
+        Relationships: []
       }
       study_logs: {
         Row: {
@@ -134,8 +211,9 @@ export interface Database {
           log_date: string
           created_at: string
         }
-        Insert: Omit<Database['public']['Tables']['study_logs']['Row'], 'id' | 'created_at'>
-        Update: Partial<Database['public']['Tables']['study_logs']['Insert']>
+        Insert: StudyLogInsert
+        Update: { minutes?: number }
+        Relationships: []
       }
       daily_results: {
         Row: {
@@ -148,8 +226,9 @@ export interface Database {
           node_earned: boolean
           created_at: string
         }
-        Insert: Omit<Database['public']['Tables']['daily_results']['Row'], 'id' | 'created_at'>
-        Update: Partial<Database['public']['Tables']['daily_results']['Insert']>
+        Insert: DailyResultInsert
+        Update: Partial<DailyResultInsert>
+        Relationships: []
       }
       mock_tests: {
         Row: {
@@ -163,8 +242,9 @@ export interface Database {
           notes: string | null
           created_at: string
         }
-        Insert: Omit<Database['public']['Tables']['mock_tests']['Row'], 'id' | 'created_at'>
-        Update: Partial<Database['public']['Tables']['mock_tests']['Insert']>
+        Insert: MockTestInsert
+        Update: { title?: string; total_marks?: number; scored_marks?: number; notes?: string | null }
+        Relationships: []
       }
       journal: {
         Row: {
@@ -176,8 +256,9 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['journal']['Row'], 'id' | 'created_at' | 'updated_at'>
-        Update: Partial<Database['public']['Tables']['journal']['Insert']>
+        Insert: JournalInsert
+        Update: { body?: string; mood?: string | null }
+        Relationships: []
       }
       badges: {
         Row: {
@@ -188,8 +269,9 @@ export interface Database {
           icon: string
           created_at: string
         }
-        Insert: Omit<Database['public']['Tables']['badges']['Row'], 'created_at'>
-        Update: Partial<Database['public']['Tables']['badges']['Insert']>
+        Insert: { slug: string; name: string; description: string; icon: string }
+        Update: { name?: string; description?: string; icon?: string }
+        Relationships: []
       }
       user_badges: {
         Row: {
@@ -198,17 +280,27 @@ export interface Database {
           badge_id: string
           earned_at: string
         }
-        Insert: Omit<Database['public']['Tables']['user_badges']['Row'], 'id' | 'earned_at'>
+        Insert: { user_id: string; badge_id: string }
         Update: never
+        Relationships: []
       }
     }
-    Views: Record<string, never>
-    Functions: Record<string, never>
-    Enums: Record<string, never>
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      [_ in never]: never
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
   }
 }
 
-// Convenience row-type aliases
+// Row-type aliases
 export type Profile      = Database['public']['Tables']['profiles']['Row']
 export type Exam         = Database['public']['Tables']['exams']['Row']
 export type Subject      = Database['public']['Tables']['subjects']['Row']
