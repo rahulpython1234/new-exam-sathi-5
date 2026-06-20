@@ -17,13 +17,13 @@ const DashboardScreen = lazy(() =>
 const TimerScreen = lazy(() =>
   import('./screens/timer/TimerScreen').then(m => ({ default: m.TimerScreen }))
 )
-
-// Phase placeholders — replaced per phase
-const PlaceholderScreen = ({ label }: { label: string }) => (
-  <div className="screen pt-safe flex items-center justify-center">
-    <p className="text-sm" style={{ color: 'rgba(255,255,255,0.4)' }}>{label} — coming soon 🔥</p>
-  </div>
+const PlanScreen = lazy(() =>
+  import('./screens/plan/PlanScreen').then(m => ({ default: m.PlanScreen }))
 )
+const ProfileScreen = lazy(() =>
+  import('./screens/profile/ProfileScreen').then(m => ({ default: m.ProfileScreen }))
+)
+
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { session, isLoading } = useAuth()
@@ -77,9 +77,9 @@ function AppRoutes() {
         }
       >
         <Route index element={<DashboardScreen />} />
-        <Route path="plan"    element={<PlaceholderScreen label="Plan" />} />
+        <Route path="plan"    element={<PlanScreen />} />
         <Route path="timer"   element={<TimerScreen />} />
-        <Route path="profile" element={<PlaceholderScreen label="Profile" />} />
+        <Route path="profile" element={<ProfileScreen />} />
         <Route path="*"       element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
