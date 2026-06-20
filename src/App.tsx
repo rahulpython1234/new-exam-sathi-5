@@ -27,6 +27,9 @@ const ProfileScreen = lazy(() =>
 const UpgradeScreen = lazy(() =>
   import('./screens/upgrade/UpgradeScreen').then(m => ({ default: m.UpgradeScreen }))
 )
+const AdminImportScreen = lazy(() =>
+  import('./screens/admin/AdminImportScreen').then(m => ({ default: m.AdminImportScreen }))
+)
 
 // ── Guards ────────────────────────────────────────────────────────────────────
 
@@ -112,6 +115,16 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <UpgradeScreen />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Admin (email-gated inside the component) */}
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute>
+            <AdminImportScreen />
           </ProtectedRoute>
         }
       />

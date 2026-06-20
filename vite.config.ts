@@ -3,6 +3,18 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'framer-motion': ['framer-motion'],
+          'react-vendor':  ['react', 'react-dom', 'react-router-dom'],
+          'supabase':      ['@supabase/supabase-js'],
+          'query':         ['@tanstack/react-query'],
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({
