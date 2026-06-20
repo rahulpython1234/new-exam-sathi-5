@@ -1,16 +1,22 @@
+import { lazy, Suspense } from 'react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { Suspense } from 'react'
 import { queryClient } from './lib/queryClient'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { LoadingScreen } from './screens/LoadingScreen'
 import { LoginScreen, AuthCallbackScreen } from './screens/auth/LoginScreen'
 
-// Lazy-loaded screens (added per phase)
-// import { OnboardingScreen } from './screens/onboarding/OnboardingScreen'
-// import { DashboardScreen  } from './screens/dashboard/DashboardScreen'
-// etc.
+const OnboardingScreen = lazy(() =>
+  import('./screens/onboarding/OnboardingScreen').then(m => ({ default: m.OnboardingScreen }))
+)
+
+// Phase placeholders — replaced per build phase
+const DashboardPlaceholder = () => (
+  <div className="min-h-screen bg-canvas flex items-center justify-center">
+    <p className="text-white text-opacity-50">Dashboard coming in P5 🔥</p>
+  </div>
+)
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { session, isLoading } = useAuth()
@@ -22,7 +28,6 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 function OnboardingGuard({ children }: { children: React.ReactNode }) {
   const { profile, isLoading } = useAuth()
   if (isLoading) return <LoadingScreen />
-  // If profile has no name set, redirect to onboarding
   if (profile && !profile.full_name) return <Navigate to="/onboarding" replace />
   return <>{children}</>
 }
@@ -34,25 +39,23 @@ function AppRoutes() {
       <Route path="/login"         element={<LoginScreen />} />
       <Route path="/auth/callback" element={<AuthCallbackScreen />} />
 
-      {/* Onboarding (protected, pre-name) */}
+      {/* Onboarding */}
       <Route
         path="/onboarding"
         element={
           <ProtectedRoute>
-            {/* Placeholder until P3 */}
-            <LoadingScreen />
+            <OnboardingScreen />
           </ProtectedRoute>
         }
       />
 
-      {/* App shell (protected + onboarded) */}
+      {/* App shell */}
       <Route
         path="/*"
         element={
           <ProtectedRoute>
             <OnboardingGuard>
-              {/* Placeholder until P5 */}
-              <LoadingScreen />
+              <DashboardPlaceholder />
             </OnboardingGuard>
           </ProtectedRoute>
         }
