@@ -1,20 +1,20 @@
 import { createClient } from '@supabase/supabase-js'
+import type { Database } from '../types/database.types'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+const url = import.meta.env.VITE_SUPABASE_URL
+const key = import.meta.env.VITE_SUPABASE_ANON_KEY
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error("Missing Supabase credentials in .env.local")
+if (!url || !key) {
+  throw new Error(
+    'Missing Supabase credentials.\n' +
+    'Copy .env.example → .env.local and fill in VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY.'
+  )
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
-
-// Export common DB types here as they get created
-export type User = {
-  id: string
-  name: string | null
-  phone: string
-  exam_selected: string | null
-  daily_goal_hours: number
-  is_premium: boolean
-}
+export const supabase = createClient<Database>(url, key, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+  },
+})
