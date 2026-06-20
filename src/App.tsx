@@ -14,6 +14,9 @@ const OnboardingScreen = lazy(() =>
 const DashboardScreen = lazy(() =>
   import('./screens/dashboard/DashboardScreen').then(m => ({ default: m.DashboardScreen }))
 )
+const TimerScreen = lazy(() =>
+  import('./screens/timer/TimerScreen').then(m => ({ default: m.TimerScreen }))
+)
 
 // Phase placeholders — replaced per phase
 const PlaceholderScreen = ({ label }: { label: string }) => (
@@ -75,7 +78,7 @@ function AppRoutes() {
       >
         <Route index element={<DashboardScreen />} />
         <Route path="plan"    element={<PlaceholderScreen label="Plan" />} />
-        <Route path="timer"   element={<PlaceholderScreen label="Study Timer" />} />
+        <Route path="timer"   element={<TimerScreen />} />
         <Route path="profile" element={<PlaceholderScreen label="Profile" />} />
         <Route path="*"       element={<Navigate to="/" replace />} />
       </Route>
